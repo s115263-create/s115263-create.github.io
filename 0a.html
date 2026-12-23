@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>有煩惱嗎？來個藝術家們聊會兒天吧！</title>
   <style>
     :root {
@@ -26,12 +26,13 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    body {
+    html, body {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
       background-color: var(--bg-wall);
       color: var(--ink-primary);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
-      height: 100vh;
-      overflow: hidden;
       position: relative;
     }
 
@@ -40,6 +41,7 @@
       inset: 0;
       width: 100%;
       height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -70,7 +72,7 @@
     }
 
     .hero-title {
-      font-size: clamp(24px, 3vw, 34px);
+      font-size: clamp(22px, 3vw, 34px);
       font-weight: 600;
       letter-spacing: -0.015em;
       line-height: 1.35;
@@ -79,6 +81,7 @@
 
     main.parade-stage {
       flex: 1;
+      min-height: 0;
       width: 100%;
       display: flex;
       align-items: center;
@@ -177,7 +180,7 @@
       width: 100%;
       max-width: 1280px;
       margin: 0 auto;
-      padding: 16px 44px 40px;
+      padding: 16px 44px calc(32px + env(safe-area-inset-bottom));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -252,14 +255,14 @@
 
     header.salon-header {
       position: absolute;
-      top: 24px;
-      left: 32px;
+      top: max(16px, env(safe-area-inset-top));
+      left: max(20px, env(safe-area-inset-left));
       z-index: 30;
     }
 
     .btn-back {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 9999px;
       background: var(--surface-white);
       border: 1px solid rgba(29, 29, 31, 0.08);
@@ -279,6 +282,7 @@
     main.salon-stage {
       position: relative;
       flex: 1;
+      min-height: 0;
       width: 100%;
       max-width: 1280px;
       margin: 0 auto;
@@ -304,18 +308,18 @@
     }
 
     .seat-node.seat-top {
-      top: 10%;
+      top: 8%;
       left: 50%;
       transform: translateX(-50%);
     }
 
     .seat-node.seat-left {
-      top: 47%;
+      top: 46%;
       left: 5%;
     }
 
     .seat-node.seat-right {
-      top: 45%;
+      top: 44%;
       right: 5%;
     }
 
@@ -512,6 +516,11 @@
       background: #FAF9F6;
     }
 
+    .seat-avatar-box svg {
+      width: 100%;
+      height: 100%;
+    }
+
     .seat-name {
       margin-top: 8px;
       font-size: 13px;
@@ -527,9 +536,8 @@
     }
 
     .table-scene {
-      width: 710px;
-      max-width: 85vw;
-      margin-top: 175px;
+      width: min(710px, 85vw, 102dvh);
+      margin-top: min(175px, 18dvh);
       z-index: 6;
     }
 
@@ -565,21 +573,23 @@
     }
 
     footer.input-dock {
-      padding: 8px 24px 28px;
+      flex-shrink: 0;
+      padding: 8px max(24px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
       display: flex;
       align-items: flex-end;
       justify-content: center;
       z-index: 25;
+      position: relative;
     }
 
     .input-capsule {
       width: 680px;
       max-width: 90vw;
-      min-height: 56px;
+      min-height: 52px;
       background: var(--surface-white);
       border: 1px solid rgba(29, 29, 31, 0.08);
       border-radius: 24px;
-      padding: 8px 10px 8px 24px;
+      padding: 8px 10px 8px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -591,7 +601,7 @@
     .input-capsule.expanded {
       width: 780px;
       max-width: 92vw;
-      padding: 12px 12px 12px 24px;
+      padding: 10px 12px 10px 22px;
     }
 
     .input-capsule:focus-within {
@@ -610,7 +620,7 @@
       letter-spacing: 0.02em;
       resize: none;
       overflow-y: auto;
-      max-height: 136px;
+      max-height: 120px;
       min-height: 23px;
       height: 23px;
       display: block;
@@ -619,8 +629,8 @@
     .input-capsule textarea::placeholder { color: #AEAEB2; }
 
     .btn-send {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 9999px;
       background: #A8A8AD;
       border: none;
@@ -638,11 +648,109 @@
       background: var(--accent-charcoal);
       transform: scale(1.04);
     }
+
+    /* ==================== 平板橫屏適配 ==================== */
+    @media (max-height: 760px) {
+      header.top-header {
+        padding: 20px 32px 8px;
+      }
+      footer.select-dock {
+        padding: 8px 32px calc(18px + env(safe-area-inset-bottom));
+      }
+      .seat-node.seat-top {
+        top: 5%;
+      }
+      .seat-node.seat-left {
+        top: 40%;
+        left: 4%;
+      }
+      .seat-node.seat-right {
+        top: 40%;
+        right: 4%;
+      }
+      .seat-ring {
+        width: 76px;
+        height: 76px;
+      }
+      .table-scene {
+        width: min(600px, 68vw, 90dvh);
+        margin-top: 90px;
+      }
+      footer.input-dock {
+        padding: 6px max(20px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      }
+    }
+
+    /* ==================== 手機橫屏（極矮視窗）適配 ==================== */
+    @media (max-height: 500px) {
+      header.top-header {
+        padding: 12px 24px 4px;
+      }
+      .face-frame {
+        width: 124px;
+        height: 128px;
+      }
+      .artist-face-item {
+        width: 138px;
+        gap: 6px;
+      }
+      .btn-back {
+        width: 36px;
+        height: 36px;
+      }
+      .seat-node.seat-top {
+        top: 3%;
+      }
+      .seat-node.seat-left {
+        top: 36%;
+        left: 3%;
+      }
+      .seat-node.seat-right {
+        top: 36%;
+        right: 3%;
+      }
+      .seat-ring {
+        width: 58px;
+        height: 58px;
+        padding: 3px;
+      }
+      .seat-name {
+        margin-top: 4px;
+        font-size: 11px;
+      }
+      .table-scene {
+        width: min(440px, 58vw, 98dvh);
+        margin-top: 46px;
+      }
+      .speech-bubble {
+        width: 196px;
+        max-height: 92px;
+        padding: 8px 11px;
+      }
+      .bubble-text {
+        font-size: 12px;
+      }
+      footer.input-dock {
+        padding: 4px max(16px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      }
+      .input-capsule {
+        min-height: 42px;
+        padding: 5px 8px 5px 18px;
+      }
+      .input-capsule textarea {
+        font-size: 14px;
+        max-height: 64px;
+      }
+      .btn-send {
+        width: 32px;
+        height: 32px;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <!-- 蠟筆與 Apple Pencil 針筆質感濾鏡（僅供芙烈達·卡蘿保留使用） -->
+  <!-- 蠟筆與 Apple Pencil 針筆質感濾鏡（供芙烈達·卡蘿與文森特·梵谷保留使用） -->
   <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
     <defs>
       <filter id="crayonTexture" x="-16%" y="-16%" width="132%" height="132%">
@@ -905,19 +1013,23 @@
       {
         id: "vangogh",
         name: "文森特·梵谷",
-        svg: `<svg viewBox="0 0 130 140" width="118" height="126">
-          <path d="M38 64 C36 28, 94 28, 92 64 L88 52 L42 52 Z" fill="#C84623"/>
-          <ellipse cx="35" cy="76" rx="7" ry="11" fill="#F5B8C4"/>
-          <ellipse cx="95" cy="76" rx="7" ry="11" fill="#F5B8C4"/>
-          <path d="M39 48 Q65 42 91 48 L88 94 L65 108 L42 94 Z" fill="#F5B8C4"/>
-          <line x1="46" y1="67" x2="57" y2="67" stroke="#E09488" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="73" y1="67" x2="84" y2="67" stroke="#E09488" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse cx="52" cy="72" rx="3.8" ry="2.2" fill="#1D1D1F"/>
-          <ellipse cx="78" cy="72" rx="3.8" ry="2.2" fill="#1D1D1F"/>
-          <path d="M66 66 L64 86 L74 87" stroke="#5C3A38" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M40 78 L46 82 L49 91 L58 92 L72 92 L81 91 L84 82 L90 78 L86 98 L72 114 L58 114 L44 98 Z" fill="#C84623"/>
-          <path d="M52 94 Q65 92 78 94 L76 104 Q65 106 54 104 Z" fill="#F5B8C4"/>
-          <line x1="63" y1="99" x2="67" y2="99" stroke="#9E4A42" stroke-width="1.8" stroke-linecap="round"/>
+        svg: `<svg viewBox="0 0 130 140" width="122" height="130">
+          <g filter="url(#crayonTexture)">
+            <path d="M36 66 C32 50, 36 33, 48 27 C54 22, 62 27, 67 23 C75 21, 86 28, 91 39 C96 48, 95 60, 92 67 L88 53 C79 49, 66 51, 55 48 C48 51, 43 52, 41 56 Z" fill="#C64420"/>
+            <ellipse cx="34" cy="77" rx="6.8" ry="11.2" fill="#F4B6C2"/>
+            <ellipse cx="95" cy="76" rx="7.2" ry="10.8" fill="#F4B6C2"/>
+            <path d="M39 48 C55 43, 76 42, 91 49 C92 66, 90 84, 87 95 L65 110 L42 95 C38 82, 38 64, 39 48 Z" fill="#F5B8C4"/>
+            <path d="M38 78 L45 83 L48 92 L58 93 L72 93 L82 91 L85 82 L91 79 C90 92, 85 103, 74 114 C67 118, 61 117, 56 114 C44 103, 39 92, 38 78 Z" fill="#C84623"/>
+            <path d="M52 94 C60 91, 70 91, 78 94 L76 105 C69 108, 60 108, 54 105 Z" fill="#F5B8C4"/>
+          </g>
+          <g filter="url(#pencilFine)">
+            <path d="M45 67 C50 65.5, 54 66, 58 67.5" stroke="#D48478" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M72 67.5 C76 66, 80 65.5, 85 66.8" stroke="#D48478" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="51.5" cy="72.5" rx="3.8" ry="2.2" fill="#1D1D1F"/>
+            <ellipse cx="78.5" cy="72.2" rx="3.6" ry="2.1" fill="#1D1D1F"/>
+            <path d="M60.5 68 L70.2 67.8 C68.4 75.5, 67.2 83.5, 65.6 88.8" stroke="#A65347" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M62.5 99.5 C64.5 99, 66 99, 67.5 99.2" stroke="#8C3E36" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+          </g>
         </svg>`
       },
       {
@@ -1228,7 +1340,8 @@
       inputCapsule.classList.toggle("has-text", val.trim().length > 0);
       inputCapsule.classList.toggle("expanded", val.length > 26);
       chatInput.style.height = "23px";
-      chatInput.style.height = `${Math.min(Math.max(chatInput.scrollHeight, 23), 136)}px`;
+      const maxH = window.innerHeight <= 500 ? 64 : 120;
+      chatInput.style.height = `${Math.min(Math.max(chatInput.scrollHeight, 23), maxH)}px`;
     }
 
     function setChatInputText(text, propKey = null) {
@@ -1490,5 +1603,3 @@
   </script>
 </body>
 </html>
-
-
