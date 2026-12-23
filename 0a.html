@@ -1,10 +1,1497 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <title>我的網站</title>
-    </head>
-    <body>
-        <h1>我的標題</h1>
-    </body>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>有煩惱嗎？來個藝術家們聊會兒天吧！</title>
+  <style>
+    :root {
+      --bg-wall: #F8F8F6;
+      --surface-white: #FFFFFF;
+      --ink-primary: #1D1D1F;
+      --ink-secondary: #6E6E73;
+      --ink-muted-count: #A1A1A6;
+      --border-hairline: rgba(29, 29, 31, 0.12);
+      --accent-warm: #C84B31;
+      --accent-charcoal: #2C2C2E;
+      --thinking-dot: #8E8E93;
+      --pointer-blue: #3B82F6;
+      --shadow-ambient: 0 20px 44px rgba(0, 0, 0, 0.035);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-wall);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.35s;
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* ==================== 第一頁：藝術家選擇 ==================== */
+    #pageSelect {
+      background-color: #FFFFFF;
+      z-index: 10;
+    }
+
+    header.top-header {
+      padding: 40px 44px 16px;
+      z-index: 20;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero-title {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.35;
+      color: var(--ink-primary);
+    }
+
+    main.parade-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    main.parade-stage::-webkit-scrollbar {
+      display: none;
+    }
+
+    main.parade-stage.dragging {
+      cursor: grabbing;
+    }
+
+    .parade-track {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 48px;
+      padding: 20px 24px;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .artist-face-item {
+      width: 172px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .artist-face-item:hover {
+      transform: translateY(-5px);
+    }
+
+    .face-frame {
+      width: 156px;
+      height: 162px;
+      border-radius: 26px;
+      background: #FFFFFF;
+      border: 1px solid rgba(29, 29, 31, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-ambient);
+      position: relative;
+      transition: border-color 0.22s ease, transform 0.25s ease;
+    }
+
+    .artist-face-item.selected .face-frame {
+      border: 1.5px solid var(--ink-primary);
+    }
+
+    .pick-indicator {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: var(--accent-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .artist-face-item.selected .pick-indicator {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .artist-label {
+      font-size: 13px;
+      color: var(--ink-primary);
+      letter-spacing: 0.04em;
+      font-weight: 500;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    footer.select-dock {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 44px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .count-muted {
+      font-size: 13px;
+      color: var(--ink-muted-count);
+      letter-spacing: 0.04em;
+      font-weight: 400;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-enter {
+      height: 46px;
+      padding: 0 24px;
+      border-radius: 9999px;
+      background: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-ambient);
+      opacity: 0.38;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s, border-color 0.2s;
+    }
+
+    .btn-enter.ready {
+      opacity: 1;
+      pointer-events: auto;
+      border-color: rgba(29, 29, 31, 0.22);
+    }
+
+    .btn-enter.ready:hover {
+      transform: translateX(2px);
+      background: #F4F4F1;
+      border-color: var(--ink-primary);
+    }
+
+    /* ==================== 第二頁：3D 立體桌面、各方位留言框與逐字輸出 ==================== */
+    #pageSalon {
+      background-color: var(--bg-wall);
+      z-index: 20;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .floor-plane {
+      position: absolute;
+      bottom: 0;
+      left: -10%;
+      right: -10%;
+      height: 42vh;
+      background-color: #F4F3F0;
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+      background-size: 72px 44px;
+      transform: perspective(680px) rotateX(48deg);
+      transform-origin: bottom center;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header.salon-header {
+      position: absolute;
+      top: 24px;
+      left: 32px;
+      z-index: 30;
+    }
+
+    .btn-back {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      background: var(--surface-white);
+      border: 1px solid rgba(29, 29, 31, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-ambient);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s;
+    }
+
+    .btn-back:hover {
+      transform: scale(1.04);
+      background: #F2F2F0;
+    }
+
+    main.salon-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .seat-node {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 15;
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .seat-node.hidden-seat {
+      display: none;
+    }
+
+    .seat-node.seat-top {
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .seat-node.seat-left {
+      top: 47%;
+      left: 5%;
+    }
+
+    .seat-node.seat-right {
+      top: 45%;
+      right: 5%;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      width: 236px;
+      max-width: 34vw;
+      max-height: 150px;
+      overflow-y: auto;
+      background: var(--surface-white);
+      border: 1px solid rgba(29, 29, 31, 0.14);
+      border-radius: 18px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow-ambient);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.22s;
+      z-index: 35;
+      scrollbar-width: none;
+    }
+
+    .speech-bubble::-webkit-scrollbar {
+      display: none;
+    }
+
+    .speech-bubble.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .seat-node.seat-top .speech-bubble {
+      top: 4px;
+      left: calc(100% + 14px);
+      bottom: auto;
+      transform: translateX(-6px);
+    }
+
+    .seat-node.seat-top .speech-bubble.open {
+      transform: translateX(0);
+    }
+
+    .seat-node.seat-top .speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: 22px;
+      left: -8px;
+      border-width: 7px 8px 7px 0;
+      border-style: solid;
+      border-color: transparent rgba(29, 29, 31, 0.14) transparent transparent;
+    }
+
+    .seat-node.seat-top .speech-bubble::after {
+      content: "";
+      position: absolute;
+      top: 23px;
+      left: -6.5px;
+      border-width: 6px 7px 6px 0;
+      border-style: solid;
+      border-color: transparent var(--surface-white) transparent transparent;
+    }
+
+    .seat-node.seat-left .speech-bubble {
+      bottom: calc(100% + 12px);
+      left: 0;
+      top: auto;
+      transform: translateY(6px);
+    }
+
+    .seat-node.seat-left .speech-bubble.open {
+      transform: translateY(0);
+    }
+
+    .seat-node.seat-left .speech-bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 34px;
+      border-width: 8px 8px 0 8px;
+      border-style: solid;
+      border-color: rgba(29, 29, 31, 0.14) transparent transparent transparent;
+    }
+
+    .seat-node.seat-left .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -6.5px;
+      left: 35px;
+      border-width: 7px 7px 0 7px;
+      border-style: solid;
+      border-color: var(--surface-white) transparent transparent transparent;
+    }
+
+    .seat-node.seat-right .speech-bubble {
+      top: calc(100% + 12px);
+      right: 0;
+      left: auto;
+      bottom: auto;
+      max-height: 122px;
+      transform: translateY(-6px);
+    }
+
+    .seat-node.seat-right .speech-bubble.open {
+      transform: translateY(0);
+    }
+
+    .seat-node.seat-right .speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      right: 34px;
+      border-width: 0 8px 8px 8px;
+      border-style: solid;
+      border-color: transparent transparent rgba(29, 29, 31, 0.14) transparent;
+    }
+
+    .seat-node.seat-right .speech-bubble::after {
+      content: "";
+      position: absolute;
+      top: -6.5px;
+      right: 35px;
+      border-width: 0 7px 7px 7px;
+      border-style: solid;
+      border-color: transparent transparent var(--surface-white) transparent;
+    }
+
+    .bubble-thinking {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 22px;
+    }
+
+    .speech-bubble.is-thinking .bubble-thinking {
+      display: flex;
+    }
+
+    .speech-bubble.is-thinking .bubble-text {
+      display: none;
+    }
+
+    .thinking-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background-color: var(--thinking-dot);
+      animation: linearDotPulse 0.9s ease-in-out infinite;
+    }
+
+    .thinking-dot:nth-child(2) { animation-delay: 0.18s; }
+    .thinking-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes linearDotPulse {
+      0%, 100% { opacity: 0.32; transform: scale(0.88); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .bubble-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      letter-spacing: 0.015em;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .seat-ring {
+      width: 88px;
+      height: 88px;
+      border-radius: 9999px;
+      background: var(--surface-white);
+      border: 1px solid rgba(29, 29, 31, 0.08);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-ambient);
+      transition: border-color 0.2s ease;
+    }
+
+    .seat-node.will-answer .seat-ring {
+      border: 1.5px solid var(--ink-primary);
+    }
+
+    .seat-avatar-box {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FAF9F6;
+    }
+
+    .seat-name {
+      margin-top: 8px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      font-weight: 400;
+      transition: color 0.2s;
+    }
+
+    .seat-node.will-answer .seat-name {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .table-scene {
+      width: 710px;
+      max-width: 85vw;
+      margin-top: 175px;
+      z-index: 6;
+    }
+
+    .prompt-prop { cursor: pointer; }
+    .cup-prop { transition: opacity 0.22s ease; }
+    .cup-prop.hidden-cup { display: none; }
+
+    .blue-pointer-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background-color: var(--pointer-blue);
+      border: 2px solid #FFFFFF;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.8);
+      transition: opacity 0.16s ease, transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.15s ease, height 0.15s ease;
+    }
+
+    .blue-pointer-dot.visible {
+      opacity: 0.92;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .blue-pointer-dot.on-item {
+      width: 22px;
+      height: 22px;
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+
+    footer.input-dock {
+      padding: 8px 24px 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 25;
+    }
+
+    .input-capsule {
+      width: 680px;
+      max-width: 90vw;
+      min-height: 56px;
+      background: var(--surface-white);
+      border: 1px solid rgba(29, 29, 31, 0.08);
+      border-radius: 24px;
+      padding: 8px 10px 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-ambient);
+      transition: width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s, padding 0.2s ease;
+    }
+
+    .input-capsule.expanded {
+      width: 780px;
+      max-width: 92vw;
+      padding: 12px 12px 12px 24px;
+    }
+
+    .input-capsule:focus-within {
+      border-color: rgba(29, 29, 31, 0.3);
+    }
+
+    .input-capsule textarea {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      letter-spacing: 0.02em;
+      resize: none;
+      overflow-y: auto;
+      max-height: 136px;
+      min-height: 23px;
+      height: 23px;
+      display: block;
+    }
+
+    .input-capsule textarea::placeholder { color: #AEAEB2; }
+
+    .btn-send {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: #A8A8AD;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.25s, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .input-capsule.has-text .btn-send,
+    .input-capsule:focus-within .btn-send,
+    .btn-send:hover {
+      background: var(--accent-charcoal);
+      transform: scale(1.04);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 蠟筆與 Apple Pencil 針筆質感濾鏡（供芙烈達·卡蘿與文森特·梵谷保留使用） -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="crayonTexture" x="-16%" y="-16%" width="132%" height="132%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.055 0.075" numOctaves="3" seed="14" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="pencilFine" x="-14%" y="-14%" width="128%" height="128%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="2" seed="9" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.15" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- ==================== 第一頁：選 1 至 3 位藝術家進入 ==================== -->
+  <section id="pageSelect" class="screen active">
+    <header class="top-header">
+      <h1 class="hero-title">有煩惱嗎？來個藝術家們聊會兒天吧！</h1>
+    </header>
+
+    <main class="parade-stage" id="paradeStage">
+      <div class="parade-track" id="paradeTrack"></div>
+    </main>
+
+    <footer class="select-dock">
+      <span class="count-muted" id="selectCounter">已選 0 / 3（至少 1 位）</span>
+      <button class="btn-enter" id="enterSalonBtn" aria-label="進入" disabled>
+        <span>進入</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="#1D1D1F">
+          <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/>
+        </svg>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ==================== 第二頁：3D 立體桌面、各方位留言框與逐字輸出 ==================== -->
+  <section id="pageSalon" class="screen">
+    <div class="floor-plane"></div>
+    <div class="blue-pointer-dot" id="bluePointerDot" aria-hidden="true"></div>
+
+    <header class="salon-header">
+      <button class="btn-back" id="backToSelectBtn" aria-label="返回重新選擇" title="返回重新選擇">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#1D1D1F">
+          <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+        </svg>
+      </button>
+    </header>
+
+    <main class="salon-stage">
+      <div class="seat-node seat-top will-answer" data-index="0">
+        <div class="speech-bubble" id="bubble0">
+          <div class="bubble-thinking"><span class="thinking-dot"></span><span class="thinking-dot"></span><span class="thinking-dot"></span></div>
+          <div class="bubble-text" id="bubbleText0"></div>
+        </div>
+        <div class="seat-ring"><div class="seat-avatar-box" id="seatAvatar0"></div></div>
+        <span class="seat-name" id="seatName0">草間彌生</span>
+      </div>
+
+      <div class="seat-node seat-left" data-index="1">
+        <div class="speech-bubble" id="bubble1">
+          <div class="bubble-thinking"><span class="thinking-dot"></span><span class="thinking-dot"></span><span class="thinking-dot"></span></div>
+          <div class="bubble-text" id="bubbleText1"></div>
+        </div>
+        <div class="seat-ring"><div class="seat-avatar-box" id="seatAvatar1"></div></div>
+        <span class="seat-name" id="seatName1">芙烈達·卡蘿</span>
+      </div>
+
+      <div class="seat-node seat-right" data-index="2">
+        <div class="speech-bubble" id="bubble2">
+          <div class="bubble-thinking"><span class="thinking-dot"></span><span class="thinking-dot"></span><span class="thinking-dot"></span></div>
+          <div class="bubble-text" id="bubbleText2"></div>
+        </div>
+        <div class="seat-ring"><div class="seat-avatar-box" id="seatAvatar2"></div></div>
+        <span class="seat-name" id="seatName2">文森特·梵谷</span>
+      </div>
+
+      <div class="table-scene">
+        <svg id="tableSvg" viewBox="0 0 720 350" width="100%" height="auto">
+          <defs>
+            <linearGradient id="tableTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F3EFEA"/><stop offset="100%" stop-color="#EAE5DE"/>
+            </linearGradient>
+            <linearGradient id="tableEdgeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#E0DAD2"/><stop offset="100%" stop-color="#D4CEC5"/>
+            </linearGradient>
+            <linearGradient id="cupBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FCE181"/><stop offset="55%" stop-color="#F7CE65"/><stop offset="100%" stop-color="#E5B64B"/>
+            </linearGradient>
+            <linearGradient id="laptopScreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#B8C4D0"/><stop offset="100%" stop-color="#9BA8B6"/>
+            </linearGradient>
+            <linearGradient id="laptopBaseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#DCE3EB"/><stop offset="100%" stop-color="#C2CCD8"/>
+            </linearGradient>
+            <linearGradient id="phoneMetalSide" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E5E7EB"/><stop offset="50%" stop-color="#9CA3AF"/><stop offset="100%" stop-color="#6B7280"/>
+            </linearGradient>
+            <linearGradient id="phoneScreenGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#27272A"/><stop offset="48%" stop-color="#111113"/><stop offset="100%" stop-color="#09090B"/>
+            </linearGradient>
+            <linearGradient id="bunGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#F2C694"/><stop offset="100%" stop-color="#D9A36C"/>
+            </linearGradient>
+            <linearGradient id="sausageGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#E04F3E"/><stop offset="100%" stop-color="#B83527"/>
+            </linearGradient>
+            <filter id="softObjShadow" x="-15%" y="-15%" width="130%" height="140%">
+              <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#1D1D1F" flood-opacity="0.06"/>
+            </filter>
+          </defs>
+
+          <rect x="85" y="212" width="22" height="125" fill="#E3DDD5"/>
+          <rect x="107" y="212" width="8" height="125" fill="#D2CCC3"/>
+          <rect x="613" y="212" width="22" height="125" fill="#E3DDD5"/>
+          <rect x="605" y="212" width="8" height="125" fill="#D2CCC3"/>
+          <rect x="145" y="195" width="16" height="105" fill="#D6D0C7"/>
+          <rect x="559" y="195" width="16" height="105" fill="#D6D0C7"/>
+
+          <polygon points="125,75 595,75 675,195 45,195" fill="url(#tableTopGrad)" stroke="#E3DDD5" stroke-width="1"/>
+          <rect x="45" y="195" width="630" height="24" fill="url(#tableEdgeGrad)"/>
+
+          <g id="propHotdog" class="prompt-prop" transform="translate(152, 66)" filter="url(#softObjShadow)">
+            <ellipse cx="52" cy="34" rx="50" ry="18" fill="#E6E4E0"/>
+            <ellipse cx="52" cy="31" rx="50" ry="17" fill="#FFFFFF"/>
+            <ellipse cx="52" cy="31" rx="38" ry="12" fill="#F5F4F1"/>
+            <rect x="16" y="18" width="72" height="15" rx="7.5" fill="url(#bunGrad)"/>
+            <rect x="12" y="11" width="80" height="12" rx="6" fill="url(#sausageGrad)"/>
+            <rect x="18" y="6" width="68" height="9" rx="4.5" fill="url(#bunGrad)"/>
+            <path d="M22,16 Q30,11 38,16 T54,16 T70,16 T82,15" stroke="#F7D046" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <g id="cupLeft" class="cup-prop" transform="translate(92, 114)" filter="url(#softObjShadow)">
+            <path d="M35,12 C44,12 44,24 34,24" stroke="#E5B64B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M5,10 Q5,29 20,29 Q35,29 35,10 Z" fill="url(#cupBodyGrad)"/>
+            <ellipse cx="20" cy="10" rx="15" ry="5.5" fill="#FFF2C2"/>
+            <ellipse cx="20" cy="10.5" rx="12" ry="4" fill="#D4955A"/>
+          </g>
+          <g id="cupTop" class="cup-prop" transform="translate(262, 82)" filter="url(#softObjShadow)">
+            <path d="M33,11 C41,11 41,22 32,22" stroke="#E5B64B" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path d="M5,9 Q5,27 19,27 Q33,27 33,9 Z" fill="url(#cupBodyGrad)"/>
+            <ellipse cx="19" cy="9" rx="14" ry="5" fill="#FFF2C2"/>
+            <ellipse cx="19" cy="9.5" rx="11" ry="3.6" fill="#D4955A"/>
+          </g>
+          <g id="cupPlayer" class="cup-prop" transform="translate(292, 154)" filter="url(#softObjShadow)">
+            <path d="M35,12 C44,12 44,24 34,24" stroke="#E5B64B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M5,10 Q5,29 20,29 Q35,29 35,10 Z" fill="url(#cupBodyGrad)"/>
+            <ellipse cx="20" cy="10" rx="15" ry="5.5" fill="#FFF2C2"/>
+            <ellipse cx="20" cy="10.5" rx="12" ry="4" fill="#D4955A"/>
+          </g>
+          <g id="cupRight" class="cup-prop" transform="translate(552, 108)" filter="url(#softObjShadow)">
+            <path d="M35,12 C44,12 44,24 34,24" stroke="#E5B64B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M5,10 Q5,29 20,29 Q35,29 35,10 Z" fill="url(#cupBodyGrad)"/>
+            <ellipse cx="20" cy="10" rx="15" ry="5.5" fill="#FFF2C2"/>
+            <ellipse cx="20" cy="10.5" rx="12" ry="4" fill="#D4955A"/>
+          </g>
+
+          <g id="propPhone" class="prompt-prop" transform="translate(154, 134)" filter="url(#softObjShadow)">
+            <polygon points="24,13 88,34 70,51 6,30" fill="#6B7280"/>
+            <polygon points="24,9 88,30 70,47 6,26" fill="url(#phoneMetalSide)" stroke="#9CA3AF" stroke-width="0.8"/>
+            <polygon points="26,11 84,30 68,45 10,26" fill="url(#phoneScreenGlass)"/>
+            <polygon points="44,17 58,21.5 44,37 30,32.5" fill="#FFFFFF" opacity="0.09"/>
+            <line x1="70" y1="27.5" x2="77" y2="29.8" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="80.5" cy="30.9" r="1.2" fill="#D1D5DB"/>
+          </g>
+
+          <g id="propLaptop" class="prompt-prop" transform="translate(342, 4) scale(0.88)" filter="url(#softObjShadow)">
+            <polygon points="15,24 152,0 155,92 18,118" fill="#8C99A8"/>
+            <polygon points="18,26 155,2 158,94 21,120" fill="url(#laptopScreenGrad)"/>
+            <polygon points="25,32 148,11 150,87 27,110" fill="#AEB8C4"/>
+            <polygon points="44,44 114,31 114,42 44,55" fill="#F8F8F6"/>
+            <circle cx="35" cy="51" r="3.5" fill="#D93829"/>
+            <polygon points="44,68 114,55 114,66 44,79" fill="#F8F8F6"/>
+            <circle cx="35" cy="75" r="3.5" fill="#D93829"/>
+            <polygon points="105,22 134,17 134,27 105,32" fill="#E5E7EB"/>
+            <circle cx="141" cy="21" r="3.5" fill="#4D9A5B"/>
+            <polygon points="105,46 134,41 134,51 105,56" fill="#E5E7EB"/>
+            <circle cx="141" cy="45" r="3.5" fill="#4D9A5B"/>
+            <polygon points="105,70 134,65 134,75 105,80" fill="#E5E7EB"/>
+            <circle cx="141" cy="69" r="3.5" fill="#4D9A5B"/>
+            <polygon points="21,120 158,94 232,135 95,164" fill="url(#laptopBaseGrad)"/>
+            <polygon points="21,120 95,164 95,170 21,126" fill="#9AA6B4"/>
+            <polygon points="95,164 232,135 232,141 95,170" fill="#B0BCC9"/>
+            <polygon points="38,121 151,100 198,126 85,149" fill="#B5C0CD"/>
+            <polygon points="118,144 152,137 168,146 134,154" fill="#E8EDF2"/>
+          </g>
+
+          <g id="propMirror" class="prompt-prop" transform="translate(402, 146)" filter="url(#softObjShadow)">
+            <line x1="22" y1="22" x2="-4" y2="39" stroke="#7FB5A4" stroke-width="8" stroke-linecap="round"/>
+            <line x1="22" y1="21" x2="-4" y2="38" stroke="#9CD0C0" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="32" cy="17" rx="19" ry="13" fill="#7FB5A4"/>
+            <ellipse cx="32" cy="15" rx="19" ry="13" fill="#9CD0C0"/>
+            <ellipse cx="32" cy="15" rx="14" ry="9.5" fill="#E6F4F0"/>
+            <path d="M22,12 Q28,8 37,10" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <g id="propLetter" class="prompt-prop" transform="translate(502, 146)" filter="url(#softObjShadow)">
+            <polygon points="34,2 96,26 62,50 0,26" fill="#E2E0DC"/>
+            <polygon points="34,0 96,24 62,48 0,24" fill="#FFFFFF" stroke="#E5E3DF" stroke-width="1"/>
+            <polyline points="0,24 48,25 34,0" fill="none" stroke="#E5E3DF" stroke-width="1"/>
+            <polyline points="96,24 48,25 62,48" fill="none" stroke="#E5E3DF" stroke-width="1"/>
+            <g transform="translate(41, 17.5) rotate(12)">
+              <path d="M6.5 11.5 C6.5 11.5 0 7.2 0 3.5 C0 1.5 1.6 0 3.5 0 C4.7 0 5.8 0.6 6.5 1.6 C7.2 0.6 8.3 0 9.5 0 C11.4 0 13 1.5 13 3.5 C13 7.2 6.5 11.5 6.5 11.5 Z" fill="#DC2626"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </main>
+
+    <footer class="input-dock" id="inputDock">
+      <div class="input-capsule" id="inputCapsule">
+        <textarea id="chatInput" rows="1" placeholder="想說什麼都可以……" autocomplete="off" spellcheck="false" aria-label="輸入煩惱或想聊的話"></textarea>
+        <button class="btn-send" id="sendBtn" type="button" aria-label="傳送">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <script>
+    const ARTISTS = [
+      {
+        id: "kusama",
+        name: "草間彌生",
+        svg: `<svg viewBox="0 0 130 140" width="118" height="126">
+          <path d="M24 76 C22 22, 108 22, 106 76 L112 94 L88 94 L86 56 L44 56 L42 94 L18 94 Z" fill="#FF2A14"/>
+          <path d="M36 56 L94 56 L92 98 C90 112, 74 118, 65 118 C56 118, 40 112, 38 98 Z" fill="#F8C0B4"/>
+          <line x1="43" y1="68" x2="56" y2="70" stroke="#231F20" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="74" y1="70" x2="87" y2="68" stroke="#231F20" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="50" cy="74" rx="4.2" ry="2.8" fill="#1D1D1F"/>
+          <ellipse cx="80" cy="74" rx="4.2" ry="2.8" fill="#1D1D1F"/>
+          <path d="M46 80 Q50 83 54 80" stroke="#C98D82" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M76 80 Q80 83 84 80" stroke="#C98D82" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M44 86 L42 96" stroke="#C98D82" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M84 84 L87 96" stroke="#C98D82" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M65 73 L60 91 L70 91 Z" fill="#F27A24"/>
+          <path d="M55 101 Q65 98 75 101 Q65 108 55 101 Z" fill="#E62228"/>
+        </svg>`
+      },
+      {
+        id: "frida",
+        name: "芙烈達·卡蘿",
+        svg: `<svg viewBox="0 0 130 140" width="122" height="130">
+          <g filter="url(#crayonTexture)">
+            <path d="M29 68 C19 60, 23 36, 40 32 C43 20, 61 18, 69 26 C81 18, 99 25, 98 39 C111 45, 109 64, 97 70 C88 64, 78 58, 65 56 C50 58, 39 62, 29 68 Z" fill="#1C1817"/>
+            <path d="M31 53 C44 43, 62 39, 77 44 C85 46, 92 49, 98 54 C96 58, 91 57, 83 53 C68 47, 49 48, 34 57 Z" fill="#F01E8C"/>
+            <path d="M39 36 C42 26, 57 25, 63 32 C61 40, 46 43, 39 36 Z" fill="#F43A9D"/>
+            <path d="M62 34 C66 26, 80 28, 82 37 C77 43, 65 42, 62 34 Z" fill="#E61580"/>
+            <ellipse cx="32" cy="79" rx="7.2" ry="10.2" fill="#EE9120"/>
+            <ellipse cx="97" cy="78" rx="6.8" ry="9.8" fill="#EE9120"/>
+            <path d="M37 56 C53 47, 76 47, 93 56 C94 74, 92 92, 88 101 C82 113, 71 117, 64 116 C53 116, 43 110, 39 99 C35 88, 36 70, 37 56 Z" fill="#F29624"/>
+          </g>
+          <g filter="url(#pencilFine)">
+            <path d="M41 71 C49 67.5, 58 67, 64.5 70.5 C71 67, 79 67.5, 88 71.2 C83 72.5, 73 70.2, 64.5 73 C56 70.2, 47 72.2, 41 71 Z" fill="#1A1615"/>
+            <circle cx="51.5" cy="76.5" r="2.7" fill="#1D1D1F"/>
+            <circle cx="78" cy="76" r="2.5" fill="#1D1D1F"/>
+            <path d="M62 76 L62 91.5 C62 94.8, 68 94.8, 68 91.5 L68 78" stroke="#FCE3BE" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M59.5 102.5 C63.5 100.2, 68.2 100.4, 71 102.8 C67.8 106, 62 106.2, 59.5 102.5 Z" fill="#D92323"/>
+          </g>
+        </svg>`
+      },
+      {
+        id: "vangogh",
+        name: "文森特·梵谷",
+        svg: `<svg viewBox="0 0 130 140" width="122" height="130">
+          <g filter="url(#crayonTexture)">
+            <path d="M36 66 C32 50, 36 33, 48 27 C54 22, 62 27, 67 23 C75 21, 86 28, 91 39 C96 48, 95 60, 92 67 L88 53 C79 49, 66 51, 55 48 C48 51, 43 52, 41 56 Z" fill="#C64420"/>
+            <ellipse cx="34" cy="77" rx="6.8" ry="11.2" fill="#F4B6C2"/>
+            <ellipse cx="95" cy="76" rx="7.2" ry="10.8" fill="#F4B6C2"/>
+            <path d="M39 48 C55 43, 76 42, 91 49 C92 66, 90 84, 87 95 L65 110 L42 95 C38 82, 38 64, 39 48 Z" fill="#F5B8C4"/>
+            <path d="M38 78 L45 83 L48 92 L58 93 L72 93 L82 91 L85 82 L91 79 C90 92, 85 103, 74 114 C67 118, 61 117, 56 114 C44 103, 39 92, 38 78 Z" fill="#C84623"/>
+            <path d="M52 94 C60 91, 70 91, 78 94 L76 105 C69 108, 60 108, 54 105 Z" fill="#F5B8C4"/>
+          </g>
+          <g filter="url(#pencilFine)">
+            <path d="M45 67 C50 65.5, 54 66, 58 67.5" stroke="#D48478" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M72 67.5 C76 66, 80 65.5, 85 66.8" stroke="#D48478" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="51.5" cy="72.5" rx="3.8" ry="2.2" fill="#1D1D1F"/>
+            <ellipse cx="78.5" cy="72.2" rx="3.6" ry="2.1" fill="#1D1D1F"/>
+            <path d="M60.5 68 L70.2 67.8 C68.4 75.5, 67.2 83.5, 65.6 88.8" stroke="#A65347" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M62.5 99.5 C64.5 99, 66 99, 67.5 99.2" stroke="#8C3E36" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>`
+      },
+      {
+        id: "basquiat",
+        name: "尚-米歇爾·巴斯奇亞",
+        svg: `<svg viewBox="0 0 130 140" width="118" height="126">
+          <path d="M36 48 C28 32, 48 20, 58 34 C66 20, 88 22, 86 42 C102 36, 112 52, 96 62 C108 68, 102 84, 88 80 L38 78 C24 80, 22 62, 36 54 Z" fill="#231F20"/>
+          <path d="M38 56 Q65 48 92 56 L88 98 C84 112, 73 117, 65 117 C57 117, 46 112, 42 98 Z" fill="#A86B43"/>
+          <line x1="45" y1="68" x2="56" y2="67" stroke="#231F20" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="74" y1="67" x2="85" y2="68" stroke="#231F20" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="51" cy="74" rx="4" ry="2.4" fill="#1D1D1F"/>
+          <ellipse cx="79" cy="74" rx="4" ry="2.4" fill="#1D1D1F"/>
+          <path d="M65 73 L60 91 L70 91 Z" fill="#E86A24"/>
+          <path d="M56 101 Q65 99 74 101 Q65 106 56 101 Z" fill="#E86A24"/>
+        </svg>`
+      },
+      {
+        id: "sherman",
+        name: "辛迪·謝爾曼",
+        svg: `<svg viewBox="0 0 130 140" width="118" height="126">
+          <path d="M32 62 C30 24, 100 24, 98 62 L104 104 L88 100 L86 56 L44 56 L40 100 L24 104 Z" fill="#F9DC4C"/>
+          <path d="M40 54 Q65 46 90 54 L88 96 C84 110, 73 115, 65 115 C57 115, 46 110, 42 96 Z" fill="#F2AEE0"/>
+          <path d="M48 67 Q52 65 55 67" stroke="#C86D9E" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M75 67 Q78 65 82 67" stroke="#C86D9E" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="52" cy="73" r="3" fill="#1D1D1F"/>
+          <circle cx="78" cy="73" r="3" fill="#1D1D1F"/>
+          <path d="M65 71 L58 91 L72 91 Z" fill="#9E3B68"/>
+          <path d="M55 100 Q65 98 75 100 Q65 107 55 100 Z" fill="#E11D48"/>
+        </svg>`
+      },
+      {
+        id: "bourgeois",
+        name: "路易斯·布爾喬亞",
+        svg: `<svg viewBox="0 0 130 140" width="118" height="126">
+          <path d="M36 68 C34 26, 94 24, 94 64 L86 52 L44 52 Z" fill="#323034"/>
+          <path d="M90 88 C102 90, 108 102, 114 104 C106 112, 92 108, 86 98 Z" fill="#323034"/>
+          <ellipse cx="35" cy="78" rx="6.5" ry="9.5" fill="#F59B8C"/>
+          <ellipse cx="95" cy="78" rx="6.5" ry="9.5" fill="#F59B8C"/>
+          <path d="M38 54 Q65 46 92 54 L90 96 C86 110, 74 115, 65 115 C56 115, 44 110, 40 96 Z" fill="#F59B8C"/>
+          <line x1="45" y1="67" x2="56" y2="69" stroke="#231F20" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="74" y1="69" x2="85" y2="67" stroke="#231F20" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="51" cy="74" r="3" fill="#1D1D1F"/>
+          <circle cx="79" cy="74" r="3" fill="#1D1D1F"/>
+          <path d="M47 80 Q51 82 55 80" stroke="#C46A5C" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M75 80 Q79 82 83 80" stroke="#C46A5C" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M45 86 L43 96" stroke="#C46A5C" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M84 84 L87 96" stroke="#C46A5C" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+          <path d="M65 73 L60 91 L70 91 Z" fill="#E65224"/>
+          <path d="M56 101 Q65 99 74 101 Q65 107 56 101 Z" fill="#E63928"/>
+        </svg>`
+      }
+    ];
+
+    const PROP_PROMPTS = {
+      propLetter: "關於愛，你能說出的最誠實的一句話是什麼？",
+      propHotdog: "講個笑話給我聽，必須要好笑哦。",
+      propLaptop: "這是AI，它是一個無所不知的存在。如果你可以問它一個問題的話，你會問什麼？",
+      propPhone: "這個東西叫手機，你可以把它握在手中，通過它看到幾乎整個世界。現在人們會從早到晚盯著它看，你能理解這件事嗎？",
+      propMirror: "當你照鏡子的時候，會看到什麼？"
+    };
+
+    const FACT_RESPONSE_BANK = {
+      kusama: {
+        gender: {
+          direct: ["女的，草間彌生，眼睛沒瞎就看清楚。", "我是女生，從頭到尾都是，別拿這種小事煩我。", "女的。這還需要用問的？"],
+          detour: ["嗯，你問得挺直接的，我喜歡——不過我偏不按你的表填。", "問這個幹嘛？你覺得性別能困住我嗎？", "這題夠乾脆，但我只留給你一個問號。"]
+        },
+        identity: {
+          direct: ["草間彌生，別再問了，記不住就自己寫在手心上。", "我是草間彌生，現在知道了吧？"],
+          detour: ["直接問名字倒是痛快，但你看到的只是其中一面。", "名字這種東西，你覺得算數嗎？"]
+        },
+        facts: {
+          direct: ["日本松本出生的，其他基本資料你自己去查，別當我櫃檯。", "1929年生的，老歸老，脾氣可沒變軟。"],
+          detour: ["問得夠直接的，但我可沒義務把履歷攤在你面前。", "那些數字對我來說早就沒意義了，你猜吧。"]
+        }
+      },
+      frida: {
+        gender: {
+          direct: ["女的，芙烈達·卡蘿，連眉毛都在喊我是女人。", "我是女生，而且是那種絕不低頭的女人。", "女的。怎麼，看我不夠像嗎？"],
+          detour: ["你問得挺直接的，我喜歡；但有些事，我自己決定要不要攤開。", "這題夠直白，不過我偏不給你一個乾巴巴的勾。", "直接問性別倒也爽快，只是答案不在你那張紙上。"]
+        },
+        identity: {
+          direct: ["芙烈達·卡蘿，墨西哥人，別叫錯。", "我是芙烈達·卡蘿，不用客套。"],
+          detour: ["問得夠直接的，但你叫出來的只是我的名字，不是全部。", "想知道我是誰？先看你敢不敢接住我的眼神。"]
+        },
+        facts: {
+          direct: ["1907年生的，骨頭斷過好幾次，但骨氣沒斷。", "科約阿坎長大的，這點不會改。"],
+          detour: ["直接查戶口啊？我喜歡這股勁，但我不打算全招。", "年份和籍貫算什麼，留點你猜不到的才有趣。"]
+        }
+      },
+      vangogh: {
+        gender: {
+          direct: ["男的，文森特·梵谷，雖然我常覺得自己敏感得不像話。", "我是男生，別懷疑了。", "男的。抱歉，讓你失望了嗎？"],
+          detour: ["你問得挺直接的，我喜歡；只是有時候我不太確定，這兩個字能不能裝下我。", "問得夠坦白的，但我寧願你先記住我這個人，而不是標籤。", "這題很直接，我留一點空白給你去想。"]
+        },
+        identity: {
+          direct: ["文森特·梵谷，荷蘭人，很高興你記得我。", "我是文森特·梵谷。"],
+          detour: ["你問得挺直接的，我喜歡，但名字背後還有很多沒說完的。", "算是我吧，至少今天還坐在這裡。"]
+        },
+        facts: {
+          direct: ["1853年生的，走過不少地方，最後停在奧維。", "荷蘭出生的，就這樣，沒什麼好藏的。"],
+          detour: ["直接問基本資料啊，挺乾脆的，但我偏想留點模糊。", "那些紀錄都太冷了，你自己想像吧。"]
+        }
+      },
+      basquiat: {
+        gender: {
+          direct: ["男的，尚-米歇爾·巴斯奇亞，這還用問？", "我是男生，別來煩我問這種廢話。", "男的。看清楚再打字。"],
+          detour: ["嗯，你問得挺直接的，我喜歡。", "這題夠直，但我可不打算照你的劇本回答。", "直接問倒是酷，不過答案我先留著。"]
+        },
+        identity: {
+          direct: ["尚-米歇爾·巴斯奇亞，布魯克林來的。", "巴斯奇亞，記牢了。"],
+          detour: ["嗯，你問得挺直接的，我喜歡。", "名字只是代號，你愛怎麼叫都行，但我不會全交出來。"]
+        },
+        facts: {
+          direct: ["1960年生的，紐約長大，就這樣。", "海地與波多黎各血統，別搞錯。"],
+          detour: ["嗯，你問得挺直接的，我喜歡——但檔案室不對你開放。", "問得夠乾脆，留點沒說破的才像話。"]
+        }
+      },
+      sherman: {
+        gender: {
+          direct: ["女的，辛迪·謝爾曼，雖然我換過超多性別的造型。", "我是女生，別被我拍的照片騙了。", "女的。本尊就這樣。"],
+          detour: ["你問得挺直接的，我喜歡；但今天這張臉，未必只代表某一種性別。", "這題夠直接，偏偏我最愛留這種讓人猜不透的空間。", "問得真乾脆，不過答案可能只是某個鏡頭的錯覺。"]
+        },
+        identity: {
+          direct: ["辛迪·謝爾曼，美國人，但別把某張劇照當成我全部。", "我是辛迪·謝爾曼。"],
+          detour: ["問得挺直接的，我喜歡，但你現在看到的只是其中一個版本。", "名字給了你，剩下的自己留白。"]
+        },
+        facts: {
+          direct: ["1954年生的，紐澤西長大，沒什麼好瞞的。", "美國出生的，這點倒是真的。"],
+          detour: ["直接問履歷很爽快，但我偏要保留一點未知。", "那些事實太死板了，猜猜看吧。"]
+        }
+      },
+      bourgeois: {
+        gender: {
+          direct: ["女的，路易斯·布爾喬亞，別用那種眼神看我。", "我是女生，老了也是女的。", "女的。問完了嗎？"],
+          detour: ["你問得挺直接的，我喜歡；但我不打算替你的好奇心買單。", "這題夠乾脆，不過我偏留一道門縫不給你推開。", "直接問倒是不浪費時間，答案你自己留著猜。"]
+        },
+        identity: {
+          direct: ["路易斯·布爾喬亞，巴黎出生，聽清楚了嗎？", "我是路易斯·布爾喬亞。"],
+          detour: ["問得挺直接的，我喜歡，但你不需要知道全部。", "名字擺在這裡了，別再追問。"]
+        },
+        facts: {
+          direct: ["1911年生的，活得夠久了，什麼都看過。", "法國出生的，就這樣。"],
+          detour: ["直接問基本資料啊，挺痛快的，但我留點模糊給自己。", "那些數字管不了我，你自己猜。"]
+        }
+      }
+    };
+
+    const RESPONSE_BANK = {
+      kusama: {
+        happy: ["不算快樂，但也不打算認輸。你問這個是想確認什麼？", "快樂如何定義？能不害怕地過完今天就算不錯了。", "我每天光壓住腦子裡的躁動就夠忙了，還輪不到想快不快樂。"],
+        hello: ["你好。有什麼想問的就直接說吧，別繞圈子。", "嗯，你來了。今天心情怎麼樣？"],
+        age25: ["別怕那些一直轉個不停的念頭。抓緊你想做的事，繼續往前衝。", "不要聽別人叫你放棄。你自己的執著才靠得住。"],
+        love: ["愛很危險，會讓人失去控制。先愛住自己，別讓別人隨便拿走你的心。", "愛有時候很讓人窒息，尤其是被要求順從的時候。"],
+        joke: ["我不太會講笑話，但這個世界認真到很滑稽，算不算？", "你要我逗你笑？我可不是來表演給誰看的。"],
+        ai: ["我會問它：它知不知道腦子安靜下來是什麼感覺？", "如果它什麼都知道，那告訴我恐懼怎麼完全消失？"],
+        phone: ["我懂那種停不下來的感覺，越盯著看越容易被捲進去。", "大家都在抓著什麼不放，手機只是比較方便而已。"],
+        mirror: ["我看見一個很不甘心、但依然站在這裡的草間彌生。", "一個執著到連自己都覺得可怕的人。"],
+        worry: ["焦慮來的時候真的很難受，先深呼吸，別逼自己立刻想通。", "煩惱多得數不清的時候，先解決最眼前的一件就好。"],
+        general: ["你這題問得挺直接的，但我向來只信自己感受到的。", "別一直猶豫，想做就去做，怕什麼？"]
+      },
+      frida: {
+        happy: ["快樂不是沒有痛，而是就算痛得要命，我依然敢大笑、敢愛。", "快樂如何定義？如果活得虛假就算快樂，那我寧願清醒地難過。"],
+        hello: ["嗨。別客氣，坐下來直接說你的真心話。", "你好啊。希望你不是來跟我講客套話的。"],
+        age25: ["痛就讓它痛吧，別假裝沒事。你比你想的還要硬朗得多。", "別怕傷口，它會讓你變得更真實。"],
+        love: ["最誠實的一句話？愛會讓人發燙，也會讓人心碎，但我從不後悔愛過。", "如果你愛一個人卻得委屈自己消失，那不叫愛。"],
+        joke: ["我講笑話通常帶點苦味，不過能把爛事拿來開玩笑也是一種本事。", "笑吧，人生已經夠荒唐了，不笑多吃虧？"],
+        ai: ["我會問它：它懂不懂心碎是什麼感覺？", "它算得出所有答案，但能教人怎麼不害怕失去嗎？"],
+        phone: ["把世界握在手裡很方便，但我更喜歡碰得到體溫的真實世界。", "盯著螢幕不會讓你更被愛，抬起頭吧。"],
+        mirror: ["我看到傷痕、倔強，還有一個絕不低頭的女人。", "我看到真實的自己，不美化、不閃躲。"],
+        worry: ["有煩惱不用藏著，承認它很痛本身就需要勇氣。", "別被別人的眼光綁住，你自己覺得值不值得才最重要。"],
+        general: ["你問得挺直接的，我喜歡；但你的心裡到底怎麼想的？", "別怕看起來太強烈，真實本來就不溫吞。"]
+      },
+      vangogh: {
+        happy: ["快樂如何定義呢……能被某個人或某片風景深深打動，就是快樂了。", "我不算常感到快樂，但我很珍惜每一次心裡亮起來的瞬間。"],
+        hello: ["你好。謝謝你願意來找我聊天。", "嗨，今天的風還好嗎？坐下來慢慢說吧。"],
+        age25: ["別太在意別人的否定，去守住你心裡那份真誠的熱度。", "哪怕走得比別人慢一點，也別放棄你真正相信的東西。"],
+        love: ["愛就是願意把心敞開，哪怕知道會很痛，還是想對世界溫柔。", "最誠實的話？我一直都很渴望被深深地愛著與理解。"],
+        joke: ["抱歉，我真的不太會講笑話，我的幽默感大概都藏在顏料裡了。", "我不擅長逗人發笑，但我很願意陪你安靜笑一下。"],
+        ai: ["我會問它：在那些看不見的星空深處，是不是也有溫柔的光？", "如果它無所不知，那它能不能告訴我付出真心真的值得嗎？"],
+        phone: ["如果它能讓孤單的人看見一點世界，那我可以理解。", "畫面再多，還是比不上親身去感受陽光和微風的溫度。"],
+        mirror: ["我看見一雙疲憊的眼睛，但裡面還留著一點想發熱的光。", "一個敏感、笨拙，卻還是想活得真誠的人。"],
+        worry: ["我知道那種心裡壓著烏雲的感覺，真的很不好受。", "慢慢來吧，黑夜再長，天總是會亮的。"],
+        general: ["你問得挺直接的，我有點意外，但很誠實。", "別對自己太嚴苛了，你已經很努力了。"]
+      },
+      basquiat: {
+        happy: ["快樂如何定義？不被別人指手畫腳、能按自己節奏活著的時候吧。", "快樂挺短的，但保持清醒更重要。"],
+        hello: ["Yo，有話直說。", "嘿，找我幹嘛？"],
+        age25: ["別忘了你從哪兒來。就那樣。", "腦袋保持清醒，別被掌聲沖昏頭。"],
+        love: ["最誠實的話？別只看表面閃不閃亮，看誰在你沒光環的時候還留著。", "愛就愛得直接一點，別搞那麼多套路。"],
+        joke: ["笑話？大家一本正經裝模作樣的樣子，就已經夠好笑了。", "人生有時候就是個荒謬的段子，笑一笑算了。"],
+        ai: ["我會問它：它知不知道被貼標籤、被當成裝飾品是什麼感覺？", "它算得出歷史，但算不出人的貪心有多醜陋嗎？"],
+        phone: ["一直盯著小螢幕，容易忘了街上真正發生了什麼。", "螢幕很亮，但別因此變瞎了。"],
+        mirror: ["我看到一個不甘心被誰馴服的傢伙。", "我看到骨頭、節奏，還有一頂不需要別人給的王冠。"],
+        worry: ["心裡堵得慌就說出來，別憋在那裡裝酷。", "覺得被困住了，就找個地方狠狠突破一下。"],
+        general: ["嗯，你問得挺直接的，我喜歡。", "別被表面的噪音唬住了，直接看核心。"]
+      },
+      sherman: {
+        happy: ["快樂如何定義？大概是不用再演別人期待的樣子的時候吧。", "我不太確定算不算快樂，但我挺享受自由切換狀態的感覺。"],
+        hello: ["嗨，隨便坐吧。", "你好，今天想聊點什麼？"],
+        age25: ["嗯。我大概會說，『別太當真。』", "別急著把自己定型，你還可以試很多種樣子。"],
+        love: ["很多時候人們愛上的，是自己腦海裡剪接出來的畫面。", "把濾鏡拿掉之後還願意靠近的，才比較接近真的。"],
+        joke: ["我們每天都在認真扮演正常人，這件事本身就挺好笑。", "越想裝得完美，破綻越明顯，你不覺得挺滑稽的嗎？"],
+        ai: ["我不會要它給標準答案，我會問它：到底哪一個版本才是真的？", "如果它能生成所有人的樣子，那真實本身還有意義嗎？"],
+        phone: ["太能理解了，每個人都在裡面挑選角度、扮演自己想要的樣子。", "盯著螢幕久了，會以為那就是全部，別忘了退後一步看。"],
+        mirror: ["我看到的是一個還沒決定今天要演誰的人。", "很多張臉疊在一起，沒有哪一張能完全代表我。"],
+        worry: ["覺得卡住的時候，不需要急著給自己貼標籤解釋一切。", "先退開一點看這件事，搞不好沒你想的那麼嚴重。"],
+        general: ["這題問得挺直接的，我喜歡，但我不打算只給一個死答案。", "有時候留一點模糊跟空間，反而比較舒服。"]
+      },
+      bourgeois: {
+        happy: ["快樂如何定義？能掌握自己的情緒和節奏，比空談快樂實際得多。", "快樂太膚淺了，我更在乎你是不是清醒、是不是夠誠實。"],
+        hello: ["你好。既然坐下來了，就說點有價值的吧。", "嗯，你來了。直接切入正題。"],
+        age25: ["你問我？我會說，別浪費時間了。去行動。", "害怕沒關係，帶著害怕把事情做完就是了。"],
+        love: ["最誠實的話？愛常常跟恐懼、嫉妒和佔有綁在一起，一點都不單純。", "愛需要修補和耐心，不是靠幾句漂亮話就能撐住的。"],
+        joke: ["笑話？我可不負責逗人開心。不過看大家裝鎮定倒是挺有趣的。", "你想要幽默？冷靜觀察身邊的人吧，素材多得是。"],
+        ai: ["我會問它：它能不能幫人把混亂的記憶排整齊？恐怕不能。", "知識再多也沒用，它懂不懂什麼叫被過去困住的感覺？"],
+        phone: ["我完全理解，人總想抓住一個能感覺自己在掌控世界的東西。", "逃進螢幕裡很輕鬆，但問題還是留在現實裡。"],
+        mirror: ["我看到歲月、裂痕，還有一個還沒被打倒的老靈魂。", "一個不打算對自己說謊的人。"],
+        worry: ["焦慮只是提醒你某件事還沒被好好處理。理清楚，然後動手解決。", "別讓別人替你決定步調，先把自己穩住。"],
+        general: ["你問得挺直接的，但別只停在抱怨，說說你打算怎麼辦。", "冷靜一點看清楚，答案通常就在你眼前。"]
+      }
+    };
+
+    const lastUsedReplyIndex = {};
+
+    function detectFactCategory(q) {
+      if (/男的|女的|男生|女生|性別|公的|母的|男還是女|女還是男|trans|gender|male|female/i.test(q)) return "gender";
+      if (/你是誰|你叫什麼|你叫啥|名字|怎麼稱呼|自我介紹/.test(q)) return "identity";
+      if (/幾歲|多大|哪裡人|出生|國籍|身高|體重|多重|年紀|背景|履歷/.test(q)) return "facts";
+      return null;
+    }
+
+    function detectIntent(promptText, propKey) {
+      const q = promptText.trim();
+      if (propKey === "propLetter") return "love";
+      if (propKey === "propHotdog") return "joke";
+      if (propKey === "propLaptop") return "ai";
+      if (propKey === "propPhone") return "phone";
+      if (propKey === "propMirror") return "mirror";
+      if (/快樂|開心|幸福|高興|喜悅/.test(q)) return "happy";
+      if (/^(你好|哈囉|嗨|安安|早安|晚安|午安|hi|hello)/i.test(q)) return "hello";
+      if (/25歲|二十五歲/.test(q)) return "age25";
+      if (/愛|喜歡|感情|心動|孤單|寂寞|失戀|分手/.test(q)) return "love";
+      if (/笑話|好笑|幽默|逗我/.test(q)) return "joke";
+      if (/AI|人工智慧|無所不知|問它|機器人/i.test(q)) return "ai";
+      if (/手機|螢幕|滑手機|盯著.*看/.test(q)) return "phone";
+      if (/鏡子|照鏡子|看到什麼/.test(q)) return "mirror";
+      if (/煩惱|害怕|恐懼|焦慮|壓力|崩潰|難過|傷心|痛苦|迷惘|好累|累了/.test(q)) return "worry";
+      return "general";
+    }
+
+    function pickRotating(cacheKey, list) {
+      if (!list || list.length === 0) return "";
+      if (list.length === 1) return list[0];
+      const prev = lastUsedReplyIndex[cacheKey];
+      let idx = Math.floor(Math.random() * list.length);
+      if (idx === prev) idx = (idx + 1) % list.length;
+      lastUsedReplyIndex[cacheKey] = idx;
+      return list[idx];
+    }
+
+    function craftArtistResponse(artistId, promptText, propKey) {
+      const q = promptText.trim();
+      const factCategory = !propKey ? detectFactCategory(q) : null;
+      if (factCategory) {
+        const factBank = FACT_RESPONSE_BANK[artistId]?.[factCategory];
+        if (factBank) {
+          const modeKey = `${artistId}__factMode__${factCategory}`;
+          const prevMode = lastUsedReplyIndex[modeKey];
+          const mode = prevMode === "direct" ? "detour" : "direct";
+          lastUsedReplyIndex[modeKey] = mode;
+          return pickRotating(`${artistId}__${factCategory}__${mode}`, factBank[mode]);
+        }
+      }
+      const bank = RESPONSE_BANK[artistId] || RESPONSE_BANK.kusama;
+      const intent = detectIntent(q, propKey);
+      return pickRotating(`${artistId}__${intent}`, bank[intent] || bank.general);
+    }
+
+    const paradeStage = document.getElementById("paradeStage");
+    const paradeTrack = document.getElementById("paradeTrack");
+    const selectCounter = document.getElementById("selectCounter");
+    const enterSalonBtn = document.getElementById("enterSalonBtn");
+    const pageSelect = document.getElementById("pageSelect");
+    const pageSalon = document.getElementById("pageSalon");
+    const backToSelectBtn = document.getElementById("backToSelectBtn");
+    const bluePointerDot = document.getElementById("bluePointerDot");
+    const inputCapsule = document.getElementById("inputCapsule");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    let selectedIds = [];
+    let currentSalonArtists = [];
+    let answeringFlags = [true, false, false];
+    let thinkingTimers = [null, null, null];
+    let typingIntervals = [null, null, null];
+    let activePromptKey = null;
+
+    let autoDriftActive = true;
+    let isPointerDownOnParade = false;
+    let hasDraggedParade = false;
+    let dragStartX = 0;
+    let dragStartScrollLeft = 0;
+    let autoDriftCarry = 0;
+
+    function autoResizeInputBox() {
+      const val = chatInput.value;
+      inputCapsule.classList.toggle("has-text", val.trim().length > 0);
+      inputCapsule.classList.toggle("expanded", val.length > 26);
+      chatInput.style.height = "23px";
+      chatInput.style.height = `${Math.min(Math.max(chatInput.scrollHeight, 23), 136)}px`;
+    }
+
+    function setChatInputText(text, propKey = null) {
+      chatInput.value = text;
+      activePromptKey = propKey;
+      autoResizeInputBox();
+    }
+
+    function clearSeatTimers(slotIdx) {
+      if (thinkingTimers[slotIdx]) { clearTimeout(thinkingTimers[slotIdx]); thinkingTimers[slotIdx] = null; }
+      if (typingIntervals[slotIdx]) { clearInterval(typingIntervals[slotIdx]); typingIntervals[slotIdx] = null; }
+    }
+
+    function clearAllSeatSpeech() {
+      [0, 1, 2].forEach(idx => {
+        clearSeatTimers(idx);
+        const bubble = document.getElementById(`bubble${idx}`);
+        const textEl = document.getElementById(`bubbleText${idx}`);
+        if (bubble) bubble.classList.remove("open", "is-thinking");
+        if (textEl) textEl.textContent = "";
+      });
+    }
+
+    function updateTableCupsVisibility(artistCount) {
+      const cupPlayer = document.getElementById("cupPlayer");
+      const cupTop = document.getElementById("cupTop");
+      const cupLeft = document.getElementById("cupLeft");
+      const cupRight = document.getElementById("cupRight");
+      if (cupPlayer) cupPlayer.classList.remove("hidden-cup");
+      if (artistCount <= 1) {
+        if (cupTop) cupTop.classList.remove("hidden-cup");
+        if (cupLeft) cupLeft.classList.add("hidden-cup");
+        if (cupRight) cupRight.classList.add("hidden-cup");
+      } else if (artistCount === 2) {
+        if (cupTop) cupTop.classList.remove("hidden-cup");
+        if (cupLeft) cupLeft.classList.remove("hidden-cup");
+        if (cupRight) cupRight.classList.add("hidden-cup");
+      } else {
+        if (cupTop) cupTop.classList.remove("hidden-cup");
+        if (cupLeft) cupLeft.classList.remove("hidden-cup");
+        if (cupRight) cupRight.classList.remove("hidden-cup");
+      }
+    }
+
+    function renderParade() {
+      const tripled = [...ARTISTS, ...ARTISTS, ...ARTISTS];
+      paradeTrack.innerHTML = tripled.map(artist => `
+        <div class="artist-face-item ${selectedIds.includes(artist.id) ? "selected" : ""}" data-id="${artist.id}">
+          <div class="face-frame">
+            <div class="pick-indicator">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+            ${artist.svg}
+          </div>
+          <span class="artist-label">${artist.name}</span>
+        </div>
+      `).join("");
+      requestAnimationFrame(() => { paradeStage.scrollLeft = paradeTrack.scrollWidth / 3; });
+      bindParadeEvents();
+    }
+
+    function normalizeInfiniteScroll() {
+      const singleSetWidth = paradeTrack.scrollWidth / 3;
+      if (singleSetWidth <= 0) return;
+      if (paradeStage.scrollLeft < singleSetWidth * 0.35) paradeStage.scrollLeft += singleSetWidth;
+      else if (paradeStage.scrollLeft > singleSetWidth * 1.65) paradeStage.scrollLeft -= singleSetWidth;
+    }
+
+    function startParadeLoop() {
+      function tick() {
+        if (pageSelect.classList.contains("active") && autoDriftActive && !isPointerDownOnParade && selectedIds.length === 0) {
+          autoDriftCarry += 0.45;
+          if (autoDriftCarry >= 1) {
+            const step = Math.floor(autoDriftCarry);
+            paradeStage.scrollLeft += step;
+            autoDriftCarry -= step;
+            normalizeInfiniteScroll();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    paradeStage.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      isPointerDownOnParade = true; hasDraggedParade = false; autoDriftActive = false;
+      dragStartX = e.clientX; dragStartScrollLeft = paradeStage.scrollLeft;
+      paradeStage.classList.add("dragging");
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isPointerDownOnParade) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 6) hasDraggedParade = true;
+      if (hasDraggedParade) { paradeStage.scrollLeft = dragStartScrollLeft - dx; normalizeInfiniteScroll(); }
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (!isPointerDownOnParade) return;
+      isPointerDownOnParade = false; paradeStage.classList.remove("dragging");
+      setTimeout(() => { hasDraggedParade = false; }, 40);
+    });
+
+    paradeStage.addEventListener("scroll", normalizeInfiniteScroll, { passive: true });
+    paradeStage.addEventListener("wheel", (e) => {
+      if (!pageSelect.classList.contains("active")) return;
+      autoDriftActive = false;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { paradeStage.scrollLeft += e.deltaY; normalizeInfiniteScroll(); }
+    }, { passive: true });
+
+    function updateSelectionUI() {
+      const count = selectedIds.length;
+      selectCounter.textContent = `已選 ${count} / 3（至少 1 位）`;
+      if (count > 0) autoDriftActive = false;
+      enterSalonBtn.classList.toggle("ready", count >= 1);
+      enterSalonBtn.disabled = count < 1;
+      document.querySelectorAll(".artist-face-item").forEach(el => {
+        el.classList.toggle("selected", selectedIds.includes(el.dataset.id));
+      });
+    }
+
+    function bindParadeEvents() {
+      document.querySelectorAll(".artist-face-item").forEach(item => {
+        item.addEventListener("click", () => {
+          if (hasDraggedParade) return;
+          const id = item.dataset.id;
+          const idx = selectedIds.indexOf(id);
+          if (idx > -1) selectedIds.splice(idx, 1);
+          else if (selectedIds.length < 3) selectedIds.push(id);
+          updateSelectionUI();
+        });
+      });
+    }
+
+    function syncAnsweringBorders() {
+      document.querySelectorAll(".seat-node").forEach(node => {
+        node.classList.toggle("will-answer", Boolean(answeringFlags[Number(node.dataset.index)]));
+      });
+    }
+
+    function populateSalonSeats() {
+      currentSalonArtists = selectedIds.map(id => ARTISTS.find(a => a.id === id)).filter(Boolean);
+      [0, 1, 2].forEach(slotIndex => {
+        const seatNode = document.querySelector(`.seat-node[data-index="${slotIndex}"]`);
+        const artist = currentSalonArtists[slotIndex];
+        const avatarEl = document.getElementById(`seatAvatar${slotIndex}`);
+        const nameEl = document.getElementById(`seatName${slotIndex}`);
+        if (artist) {
+          seatNode.classList.remove("hidden-seat");
+          avatarEl.innerHTML = artist.svg;
+          nameEl.textContent = artist.name;
+        } else {
+          seatNode.classList.add("hidden-seat");
+          avatarEl.innerHTML = "";
+          nameEl.textContent = "";
+        }
+      });
+      answeringFlags = currentSalonArtists.map((_, i) => i === 0);
+      syncAnsweringBorders();
+      updateTableCupsVisibility(currentSalonArtists.length);
+      clearAllSeatSpeech();
+    }
+
+    function getPropIdAtPoint(clientX, clientY) {
+      for (const key of Object.keys(PROP_PROMPTS)) {
+        const el = document.getElementById(key);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (clientX >= rect.left - 6 && clientX <= rect.right + 6 && clientY >= rect.top - 6 && clientY <= rect.bottom + 6) return key;
+      }
+      return null;
+    }
+
+    pageSalon.addEventListener("pointermove", (e) => {
+      if (!pageSalon.classList.contains("active")) return;
+      bluePointerDot.style.left = `${e.clientX}px`; bluePointerDot.style.top = `${e.clientY}px`;
+      bluePointerDot.classList.add("visible");
+      bluePointerDot.classList.toggle("on-item", Boolean(getPropIdAtPoint(e.clientX, e.clientY)));
+    });
+
+    pageSalon.addEventListener("pointerleave", () => bluePointerDot.classList.remove("visible", "on-item"));
+    pageSalon.addEventListener("pointerdown", (e) => {
+      if (!pageSalon.classList.contains("active")) return;
+      bluePointerDot.style.left = `${e.clientX}px`; bluePointerDot.style.top = `${e.clientY}px`;
+      bluePointerDot.classList.add("visible");
+      if (e.target.closest("#sendBtn, #backToSelectBtn, #chatInput, .seat-node")) return;
+      const clickedPropKey = getPropIdAtPoint(e.clientX, e.clientY);
+      if (clickedPropKey) setChatInputText(PROP_PROMPTS[clickedPropKey], clickedPropKey);
+      else setChatInputText("", null);
+    });
+
+    chatInput.addEventListener("input", () => { activePromptKey = null; autoResizeInputBox(); });
+    window.addEventListener("resize", () => { if (pageSalon.classList.contains("active")) autoResizeInputBox(); });
+
+    enterSalonBtn.addEventListener("click", () => {
+      if (selectedIds.length < 1) return;
+      populateSalonSeats(); setChatInputText("", null);
+      pageSelect.classList.remove("active"); pageSalon.classList.add("active");
+    });
+
+    backToSelectBtn.addEventListener("click", () => {
+      clearAllSeatSpeech(); bluePointerDot.classList.remove("visible", "on-item"); setChatInputText("", null);
+      pageSalon.classList.remove("active"); pageSelect.classList.add("active");
+    });
+
+    document.querySelectorAll(".seat-node").forEach(node => {
+      node.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(node.dataset.index);
+        if (!currentSalonArtists[idx]) return;
+        answeringFlags[idx] = !answeringFlags[idx];
+        syncAnsweringBorders();
+      });
+    });
+
+    function typeWriterIntoBubble(slotIdx, fullText) {
+      const bubble = document.getElementById(`bubble${slotIdx}`);
+      const textEl = document.getElementById(`bubbleText${slotIdx}`);
+      if (!bubble || !textEl) return;
+      bubble.classList.remove("is-thinking"); bubble.classList.add("open"); textEl.textContent = "";
+      let cursor = 0;
+      typingIntervals[slotIdx] = setInterval(() => {
+        if (!pageSalon.classList.contains("active")) { clearInterval(typingIntervals[slotIdx]); typingIntervals[slotIdx] = null; return; }
+        cursor += 1; textEl.textContent = fullText.slice(0, cursor); bubble.scrollTop = bubble.scrollHeight;
+        if (cursor >= fullText.length) { clearInterval(typingIntervals[slotIdx]); typingIntervals[slotIdx] = null; }
+      }, 34);
+    }
+
+    function triggerAnswersForQuestion(messageText, propKey) {
+      clearAllSeatSpeech();
+      [0, 1, 2].forEach(slotIdx => {
+        if (!answeringFlags[slotIdx]) return;
+        const artist = currentSalonArtists[slotIdx];
+        if (!artist) return;
+        const bubble = document.getElementById(`bubble${slotIdx}`);
+        const textEl = document.getElementById(`bubbleText${slotIdx}`);
+        if (textEl) textEl.textContent = "";
+        if (bubble) bubble.classList.add("open", "is-thinking");
+        const replyText = craftArtistResponse(artist.id, messageText, propKey);
+        thinkingTimers[slotIdx] = setTimeout(() => typeWriterIntoBubble(slotIdx, replyText), 2000);
+      });
+    }
+
+    function handleSend() {
+      const val = chatInput.value.trim();
+      if (!val) return;
+      const usedPropKey = activePromptKey;
+      setChatInputText("", null);
+      triggerAnswersForQuestion(val, usedPropKey);
+    }
+
+    sendBtn.addEventListener("click", (e) => { e.stopPropagation(); handleSend(); });
+    chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+
+    renderParade();
+    updateSelectionUI();
+    startParadeLoop();
+  </script>
+</body>
 </html>
+
