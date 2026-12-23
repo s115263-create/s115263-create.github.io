@@ -8,7 +8,7 @@
     :root {
       --bg-wall: #F8F8F6;
       --surface-white: #FFFFFF;
-      --ink-primary: #1D1D1F;在
+      --ink-primary: #1D1D1F;
       --ink-secondary: #6E6E73;
       --ink-muted-count: #A1A1A6;
       --border-hairline: rgba(29, 29, 31, 0.12);
@@ -642,7 +642,7 @@
 </head>
 <body>
 
-  <!-- 蠟筆與 Apple Pencil 針筆質感濾鏡（供芙烈達·卡蘿與文森特·梵谷保留使用） -->
+  <!-- 蠟筆與 Apple Pencil 針筆質感濾鏡（僅供芙烈達·卡蘿保留使用） -->
   <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
     <defs>
       <filter id="crayonTexture" x="-16%" y="-16%" width="132%" height="132%">
@@ -905,23 +905,19 @@
       {
         id: "vangogh",
         name: "文森特·梵谷",
-        svg: `<svg viewBox="0 0 130 140" width="122" height="130">
-          <g filter="url(#crayonTexture)">
-            <path d="M36 66 C32 50, 36 33, 48 27 C54 22, 62 27, 67 23 C75 21, 86 28, 91 39 C96 48, 95 60, 92 67 L88 53 C79 49, 66 51, 55 48 C48 51, 43 52, 41 56 Z" fill="#C64420"/>
-            <ellipse cx="34" cy="77" rx="6.8" ry="11.2" fill="#F4B6C2"/>
-            <ellipse cx="95" cy="76" rx="7.2" ry="10.8" fill="#F4B6C2"/>
-            <path d="M39 48 C55 43, 76 42, 91 49 C92 66, 90 84, 87 95 L65 110 L42 95 C38 82, 38 64, 39 48 Z" fill="#F5B8C4"/>
-            <path d="M38 78 L45 83 L48 92 L58 93 L72 93 L82 91 L85 82 L91 79 C90 92, 85 103, 74 114 C67 118, 61 117, 56 114 C44 103, 39 92, 38 78 Z" fill="#C84623"/>
-            <path d="M52 94 C60 91, 70 91, 78 94 L76 105 C69 108, 60 108, 54 105 Z" fill="#F5B8C4"/>
-          </g>
-          <g filter="url(#pencilFine)">
-            <path d="M45 67 C50 65.5, 54 66, 58 67.5" stroke="#D48478" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-            <path d="M72 67.5 C76 66, 80 65.5, 85 66.8" stroke="#D48478" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <ellipse cx="51.5" cy="72.5" rx="3.8" ry="2.2" fill="#1D1D1F"/>
-            <ellipse cx="78.5" cy="72.2" rx="3.6" ry="2.1" fill="#1D1D1F"/>
-            <path d="M60.5 68 L70.2 67.8 C68.4 75.5, 67.2 83.5, 65.6 88.8" stroke="#A65347" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-            <path d="M62.5 99.5 C64.5 99, 66 99, 67.5 99.2" stroke="#8C3E36" stroke-width="2.1" fill="none" stroke-linecap="round"/>
-          </g>
+        svg: `<svg viewBox="0 0 130 140" width="118" height="126">
+          <path d="M38 64 C36 28, 94 28, 92 64 L88 52 L42 52 Z" fill="#C84623"/>
+          <ellipse cx="35" cy="76" rx="7" ry="11" fill="#F5B8C4"/>
+          <ellipse cx="95" cy="76" rx="7" ry="11" fill="#F5B8C4"/>
+          <path d="M39 48 Q65 42 91 48 L88 94 L65 108 L42 94 Z" fill="#F5B8C4"/>
+          <line x1="46" y1="67" x2="57" y2="67" stroke="#E09488" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="73" y1="67" x2="84" y2="67" stroke="#E09488" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="52" cy="72" rx="3.8" ry="2.2" fill="#1D1D1F"/>
+          <ellipse cx="78" cy="72" rx="3.8" ry="2.2" fill="#1D1D1F"/>
+          <path d="M66 66 L64 86 L74 87" stroke="#5C3A38" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M40 78 L46 82 L49 91 L58 92 L72 92 L81 91 L84 82 L90 78 L86 98 L72 114 L58 114 L44 98 Z" fill="#C84623"/>
+          <path d="M52 94 Q65 92 78 94 L76 104 Q65 106 54 104 Z" fill="#F5B8C4"/>
+          <line x1="63" y1="99" x2="67" y2="99" stroke="#9E4A42" stroke-width="1.8" stroke-linecap="round"/>
         </svg>`
       },
       {
@@ -1494,4 +1490,5 @@
   </script>
 </body>
 </html>
+
 
